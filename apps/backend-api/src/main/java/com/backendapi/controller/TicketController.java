@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/tickets")
@@ -47,12 +46,6 @@ public class TicketController {
     @Operation(summary = "Lấy danh sách vé của người dùng", description = "Trả về toàn bộ vé đã mua của người dùng theo userId.")
     public ResponseEntity<List<Ticket>> getUserTickets(@PathVariable String userId) {
         return ResponseEntity.ok(ticketService.findAllByUserId(userId));
-    }
-
-    @GetMapping("/code/{ticketCode}")
-    @Operation(summary = "Tìm vé theo UUID ticketCode", description = "Tra cứu thông tin vé dựa trên mã định danh ticketCode.")
-    public ResponseEntity<Ticket> getTicketByCode(@PathVariable UUID ticketCode) {
-        return ResponseEntity.of(ticketService.findByTicketCode(ticketCode));
     }
 
     @PostMapping("/check-in")

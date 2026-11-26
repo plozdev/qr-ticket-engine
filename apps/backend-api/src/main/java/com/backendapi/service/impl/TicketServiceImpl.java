@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -60,12 +59,6 @@ public class TicketServiceImpl implements TicketService {
     @Transactional(readOnly = true)
     public Optional<Ticket> findByTicketId(Long ticketId) {
         return ticketRepository.findById(ticketId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<Ticket> findByTicketCode(UUID ticketCode) {
-        return ticketRepository.findByTicketCode(ticketCode);
     }
 
     @Override
