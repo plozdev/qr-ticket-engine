@@ -1,6 +1,7 @@
 package com.backendapi.entity;
 
 import com.backendapi.enums.TicketStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -42,6 +43,7 @@ public class Ticket {
     @Column(name = "owner_name", nullable = false)
     private String ownerName;
 
+    @JsonIgnore
     @Size(max = 255)
     @NotNull
     @Column(name = "secret_key", nullable = false, updatable = false)
