@@ -1,14 +1,10 @@
 package com.ticketapp.data.api
 
-import com.ticketapp.data.model.CheckInRequestDto
-import com.ticketapp.data.model.CheckInResponseDto
+import com.ticketapp.data.model.GateDto
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.POST
+import retrofit2.http.GET
 
 interface GateApiService {
-    @POST("/api/gates/check-in")
-    suspend fun checkInTicket(
-        @Body request: CheckInRequestDto
-    ): Response<CheckInResponseDto>
+    @GET("/api/gates")
+    suspend fun getActiveGates(): Response<List<GateDto>>
 }

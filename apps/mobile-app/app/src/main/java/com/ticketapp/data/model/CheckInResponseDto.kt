@@ -6,7 +6,7 @@ data class CheckInResponseDto(
     @SerializedName("status") val status: String,
     @SerializedName("ticketCode") val ticketCode: String,
     @SerializedName("ticketOwnerName") val ticketOwnerName: String,
-    @SerializedName("gateId") val gateId: String,
+    @SerializedName("gateId") val gateId: Long,
     @SerializedName("scanTime") val scanTime: String,
     @SerializedName("msg") val msg: String
 )

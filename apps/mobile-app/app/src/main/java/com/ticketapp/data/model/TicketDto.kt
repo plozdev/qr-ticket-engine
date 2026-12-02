@@ -9,6 +9,6 @@ data class TicketDto(
     @SerializedName("userId") val userId: String,
     @SerializedName("ownerName") val ownerName: String,
     @SerializedName("status") val status: String, // ISSUED | CHECKED_IN | REVOKED
-    @SerializedName("checkedInGate") val checkedInGate: String?,
+    @SerializedName("checkedInGateId") val checkedInGateId: Long?,
     @SerializedName("checkedInAt") val checkedInAt: String?
 )

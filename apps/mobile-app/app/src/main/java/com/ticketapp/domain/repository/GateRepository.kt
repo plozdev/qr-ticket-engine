@@ -1,10 +1,8 @@
 package com.ticketapp.domain.repository
 
-import com.ticketapp.data.model.CheckInResponseDto
+import com.ticketapp.data.model.GateDto
 import com.ticketapp.domain.util.NetworkResult
-import java.util.UUID
 
 interface GateRepository {
-    suspend fun checkIn(ticketCode: UUID, totpCode: String, gateId: String): NetworkResult<CheckInResponseDto>
-
+    suspend fun getActiveGates(): NetworkResult<List<GateDto>>
 }
