@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.ticketapp.core.qrcode.QrCodeGenerator
 import com.ticketapp.data.api.RetrofitClient
+import com.ticketapp.data.api.TicketSseDataSource
 import com.ticketapp.data.repository.GateRepositoryImpl
 import com.ticketapp.data.repository.TicketRepositoryImpl
 import com.ticketapp.ui.attendee.AttendeeTicketViewModel
@@ -18,8 +19,16 @@ import com.ticketapp.ui.theme.TicketAppTheme
 
 class MainActivity : ComponentActivity() {
 
+    private val ticketSseDataSource by lazy {
+        TicketSseDataSource(RetrofitClient.sseEventSourceFactory, RetrofitClient.gson)
+    }
+
     private val ticketRepository by lazy {
-        TicketRepositoryImpl(RetrofitClient.ticketApiService, RetrofitClient.gson)
+        TicketRepositoryImpl(
+            ticketApi = RetrofitClient.ticketApiService,
+            ticketSseDataSource = ticketSseDataSource,
+            gson = RetrofitClient.gson
+        )
     }
 
     private val gateRepository by lazy {

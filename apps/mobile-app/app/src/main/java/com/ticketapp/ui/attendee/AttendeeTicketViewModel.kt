@@ -53,18 +53,22 @@ class AttendeeTicketViewModel(
     val currentUserId: StateFlow<String> = _currentUserId.asStateFlow()
 
     private var countdownJob: Job? = null
+    private var sseJob: Job? = null
 
     init {
         loadUserTickets(_currentUserId.value)
+        observeSseEvents(_currentUserId.value)
     }
 
     fun switchUser(userId: String) {
         if (_currentUserId.value == userId) return
         countdownJob?.cancel()
+        sseJob?.cancel()
         _selectedTicket.value = null
         _uiState.value = QrUiState.Idle
         _currentUserId.value = userId
         loadUserTickets(userId)
+        observeSseEvents(userId)
     }
 
     fun loadUserTickets(userId: String = _currentUserId.value) {
@@ -197,7 +201,44 @@ class AttendeeTicketViewModel(
         }
     }
 
+    private fun observeSseEvents(userId: String) {
+        sseJob?.cancel()
+        sseJob = viewModelScope.launch {
+            repository.observeTicketEvents(userId).collect { event ->
+                if (_currentUserId.value != userId) return@collect
+
+                val currentListState = _ticketListState.value
+                if (currentListState is TicketListUiState.Success) {
+                    val updatedTickets = currentListState.tickets.map { ticket ->
+                        if (ticket.id == event.ticketId) {
+                            ticket.copy(
+                                status = event.status,
+                                checkedInGateId = event.checkedInGateId,
+                                checkedInAt = event.checkedInAt
+                            )
+                        } else {
+                            ticket
+                        }
+                    }
+                    _ticketListState.value = TicketListUiState.Success(updatedTickets)
+                }
+
+                val currentSelected = _selectedTicket.value
+                if (currentSelected != null && currentSelected.id == event.ticketId) {
+                    _selectedTicket.value = currentSelected.copy(
+                        status = event.status,
+                        checkedInGateId = event.checkedInGateId,
+                        checkedInAt = event.checkedInAt
+                    )
+                    countdownJob?.cancel()
+                    _uiState.value = QrUiState.Idle
+                }
+            }
+        }
+    }
+
     override fun onCleared() {
         countdownJob?.cancel()
+        sseJob?.cancel()
     }
 }
