@@ -1,4 +1,4 @@
-package com.backendapi.service.impl;
+package com.backendapi.service;
 
 import com.backendapi.dto.TicketCheckedInEvent;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;

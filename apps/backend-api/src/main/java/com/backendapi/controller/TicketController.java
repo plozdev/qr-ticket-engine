@@ -5,7 +5,7 @@ import com.backendapi.dto.CheckInResultResponse;
 import com.backendapi.dto.QrPayloadResponse;
 import com.backendapi.entity.Ticket;
 import com.backendapi.service.TicketService;
-import com.backendapi.service.impl.TicketSseService;
+import com.backendapi.service.TicketSseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

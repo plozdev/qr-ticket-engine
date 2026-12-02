@@ -109,7 +109,7 @@ public class TicketServiceImpl implements TicketService {
                 .ticketCode(ticketCodeStr)
                 .ticketOwnerName(ticket.getOwnerName())
                 .gateId(req.getGateId())
-                .scanTime(Instant.now())
+                .scanTime(now)
                 .msg("Check-in thành công")
                 .build();
     }
