@@ -3,8 +3,9 @@ package com.ticketapp.ui.scanner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ticketapp.data.model.CheckInResponseDto
+import com.ticketapp.data.model.GateDto
 import com.ticketapp.domain.repository.GateRepository
-
+import com.ticketapp.domain.repository.TicketRepository
 import com.ticketapp.domain.util.NetworkResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,20 +20,73 @@ sealed interface ScanUiState {
     data class ScanFailed(val message: String, val errorCode: String?) : ScanUiState
 }
 
+sealed interface GateListUiState {
+    object Loading : GateListUiState
+    data class Success(val gates: List<GateDto>) : GateListUiState
+    data class Error(val message: String) : GateListUiState
+}
+
 class GateScannerViewModel(
-    private val repository: GateRepository
+    private val gateRepository: GateRepository,
+    private val ticketRepository: TicketRepository
 ) : ViewModel() {
 
     private val _scanState = MutableStateFlow<ScanUiState>(ScanUiState.ReadyToScan)
     val scanState: StateFlow<ScanUiState> = _scanState.asStateFlow()
 
+    private val _gateListState = MutableStateFlow<GateListUiState>(GateListUiState.Loading)
+    val gateListState: StateFlow<GateListUiState> = _gateListState.asStateFlow()
+
+    private val _selectedGate = MutableStateFlow<GateDto?>(null)
+    val selectedGate: StateFlow<GateDto?> = _selectedGate.asStateFlow()
+
     private var lastScannedCode: String? = null
     private var lastScanTimestamp: Long = 0L
-    private val DEBOUNCE_INTERVAL_MS = 2000L
+    private val postSuccessCooldownMs = 3000L
 
-    fun onQrScanned(rawPayload: String, gateId: String) {
+    init {
+        loadActiveGates()
+    }
+
+    fun loadActiveGates() {
+        viewModelScope.launch {
+            _gateListState.value = GateListUiState.Loading
+            when (val result = gateRepository.getActiveGates()) {
+                is NetworkResult.Success -> {
+                    val gates = result.data
+                    _gateListState.value = GateListUiState.Success(gates)
+                    if (_selectedGate.value == null && gates.isNotEmpty()) {
+                        _selectedGate.value = gates.first()
+                    }
+                }
+                is NetworkResult.Error -> {
+                    _gateListState.value = GateListUiState.Error(result.message)
+                }
+                is NetworkResult.Exception -> {
+                    _gateListState.value = GateListUiState.Error("Không thể kết nối đến máy chủ lấy danh sách cổng.")
+                }
+            }
+        }
+    }
+
+    fun selectGate(gate: GateDto) {
+        _selectedGate.value = gate
+    }
+
+    fun onQrScanned(rawPayload: String) {
+        // Khóa quét khi đang xử lý hoặc đang hiển thị kết quả soát vé
+        if (_scanState.value !is ScanUiState.ReadyToScan) {
+            return
+        }
+
+        val currentGateId = _selectedGate.value?.id
+        if (currentGateId == null) {
+            _scanState.value = ScanUiState.ScanFailed("Chưa chọn cổng soát vé!", "NO_GATE_SELECTED")
+            return
+        }
+
         val now = System.currentTimeMillis()
-        if (rawPayload == lastScannedCode && (now - lastScanTimestamp) < DEBOUNCE_INTERVAL_MS) {
+        if (rawPayload == lastScannedCode && (now - lastScanTimestamp) < postSuccessCooldownMs) {
             return
         }
 
@@ -53,15 +107,23 @@ class GateScannerViewModel(
             return
         }
 
-        processCheckIn(ticketUuid, totpCode, gateId)
+        processCheckIn(ticketUuid, totpCode, currentGateId)
     }
 
-    private fun processCheckIn(ticketCode: UUID, totpCode: String, gateId: String) {
+    private fun processCheckIn(ticketCode: UUID, totpCode: String, gateId: Long) {
         viewModelScope.launch {
             _scanState.value = ScanUiState.CheckingIn
-            when (val result = repository.checkIn(ticketCode, totpCode, gateId)) {
+            when (val result = ticketRepository.checkIn(ticketCode, totpCode, gateId)) {
                 is NetworkResult.Success -> {
-                    _scanState.value = ScanUiState.ScanSuccess(result.data)
+                    val body = result.data
+                    if (body.status.equals("SUCCESS", ignoreCase = true)) {
+                        _scanState.value = ScanUiState.ScanSuccess(body)
+                    } else {
+                        _scanState.value = ScanUiState.ScanFailed(
+                            message = body.msg.ifBlank { "Check-in thất bại" },
+                            errorCode = body.status
+                        )
+                    }
                 }
                 is NetworkResult.Error -> {
                     _scanState.value = ScanUiState.ScanFailed(result.message, result.errorCode)
@@ -74,7 +136,14 @@ class GateScannerViewModel(
     }
 
     fun resetScanner() {
+        val previousState = _scanState.value
         _scanState.value = ScanUiState.ReadyToScan
-        lastScannedCode = null
+        if (previousState is ScanUiState.ScanSuccess) {
+            // Tránh vừa bấm "Tiếp tục" thì quét nhầm lại chính vé vừa check-in xong
+            lastScanTimestamp = System.currentTimeMillis()
+        } else {
+            // Nếu quét lỗi, cho phép bấm "Thử lại" để quét lại ngay lập tức
+            lastScannedCode = null
+        }
     }
 }
