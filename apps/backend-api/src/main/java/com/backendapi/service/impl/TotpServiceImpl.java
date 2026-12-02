@@ -21,6 +21,9 @@ public class TotpServiceImpl implements TotpService {
     private static final int MODULO = (int) Math.pow(10, DIGITS);
     private static final Base32 BASE32_CODEC = new Base32();
 
+    @Value("${security.totp.grace-period-seconds:5}")
+    private int gracePeriodSeconds;
+
     @Value("${security.totp.time-step-seconds}")
     private int timeStepSeconds;
 
@@ -70,16 +73,27 @@ public class TotpServiceImpl implements TotpService {
             return false;
         }
 
-        long currentCounter = Instant.now().getEpochSecond() / timeStepSeconds;
-        byte[] candidateBytes = candidateTotp.getBytes(StandardCharsets.UTF_8);
-        boolean matched = false;
+        long epochSecond = Instant.now().getEpochSecond();
+        long currentCounter = epochSecond / timeStepSeconds;
+        long elapsedInStep = epochSecond % timeStepSeconds;
 
-        for (long offset = -1; offset <= 0; offset++) {
-            String validCode = generateTotp(secretKey, currentCounter + offset);
-            byte[] validBytes = validCode.getBytes(StandardCharsets.UTF_8);
-            matched |= MessageDigest.isEqual(validBytes, candidateBytes);
+        byte[] candidateBytes = candidateTotp.getBytes(StandardCharsets.UTF_8);
+
+        // always accept in current offset
+        boolean matchesCurrent = MessageDigest.isEqual(
+                generateTotp(secretKey, currentCounter).getBytes(StandardCharsets.UTF_8),
+                candidateBytes
+        );
+
+        // only accept if previous offset in gracePeriodSeconds
+        boolean matchesPrevious = false;
+        if (elapsedInStep < gracePeriodSeconds) {
+            matchesPrevious = MessageDigest.isEqual(
+                    generateTotp(secretKey, currentCounter - 1).getBytes(StandardCharsets.UTF_8),
+                    candidateBytes
+            );
         }
 
-        return matched;
+        return matchesCurrent || matchesPrevious;
     }
 }

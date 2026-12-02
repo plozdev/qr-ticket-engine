@@ -18,6 +18,7 @@ spring:
 security:
   totp:
     time-step-seconds: 30
+    grace-period-seconds: 5
     algorithm: HmacSHA256
 
 app:
