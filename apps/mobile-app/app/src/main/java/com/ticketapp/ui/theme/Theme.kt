@@ -9,35 +9,45 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = MomoPrimary,
+    onPrimary = Color.White,
+    primaryContainer = MomoContainer,
+    onPrimaryContainer = MomoLight,
+    secondary = MomoSecondary,
+    onSecondary = Color.White,
+    background = DarkBackground,
+    surface = DarkSurface,
+    surfaceVariant = DarkSurfaceVariant,
+    onBackground = Color(0xFFF1EFF7),
+    onSurface = Color(0xFFF1EFF7),
+    error = AlertRed,
+    errorContainer = AlertContainer
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = MomoPrimary,
     onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFD8E6),
+    onPrimaryContainer = MomoDark,
+    secondary = MomoLight,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = LightBackground,
+    surface = LightSurface,
+    surfaceVariant = LightSurfaceVariant,
+    onBackground = Color(0xFF1B1920),
+    onSurface = Color(0xFF1B1920),
+    error = AlertDark,
+    errorContainer = Color(0xFFFFDAD6)
 )
 
 @Composable
 fun TicketAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false, // Use our brand MoMo palette consistently
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -45,7 +55,6 @@ fun TicketAppTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }

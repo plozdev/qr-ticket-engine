@@ -4,44 +4,61 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.viewModels
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.ticketapp.core.qrcode.QrCodeGenerator
+import com.ticketapp.data.api.RetrofitClient
+import com.ticketapp.data.repository.GateRepositoryImpl
+import com.ticketapp.data.repository.TicketRepositoryImpl
+import com.ticketapp.ui.attendee.AttendeeTicketViewModel
+import com.ticketapp.ui.navigation.MainAppNavigation
+import com.ticketapp.ui.scanner.GateScannerViewModel
 import com.ticketapp.ui.theme.TicketAppTheme
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            TicketAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+
+    private val ticketRepository by lazy {
+        TicketRepositoryImpl(RetrofitClient.ticketApiService, RetrofitClient.gson)
+    }
+
+    private val gateRepository by lazy {
+        GateRepositoryImpl(RetrofitClient.gateApiService, RetrofitClient.gson)
+    }
+
+    private val qrCodeGenerator by lazy {
+        QrCodeGenerator()
+    }
+
+    private val attendeeViewModel: AttendeeTicketViewModel by viewModels {
+        object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return AttendeeTicketViewModel(ticketRepository, qrCodeGenerator) as T
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+    private val scannerViewModel: GateScannerViewModel by viewModels {
+        object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return GateScannerViewModel(gateRepository, ticketRepository) as T
+            }
+        }
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TicketAppTheme {
-        Greeting("Android")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        setContent {
+            TicketAppTheme {
+                MainAppNavigation(
+                    attendeeViewModel = attendeeViewModel,
+                    scannerViewModel = scannerViewModel
+                )
+            }
+        }
     }
 }
