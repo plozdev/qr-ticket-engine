@@ -1,0 +1,11 @@
+## Copy file này thành `local.properties` (hoặc thêm dòng API_BASE_URL vào local.properties có sẵn)
+## Không commit `local.properties` lên Git.
+
+# Đường dẫn Android SDK trên máy của bạn
+# sdk.dir=C\:\\Users\\<User>\\AppData\\Local\\Android\\Sdk
+
+# Backend Base URL mặc định khi build app:
+# - Chạy trên Android Emulator: bỏ trống hoặc dùng http://10.0.2.2:8080/
+# - Chạy trên Điện thoại thật cùng Wi-Fi: mở CMD/PowerShell trên máy chạy Backend, gõ `ipconfig`,
+#   lấy địa chỉ IPv4 Address và điền như sau:
+API_BASE_URL=http://10.0.2.2:8080/
