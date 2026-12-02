@@ -1,6 +1,6 @@
 [versions]
 accompanistPermissions = "0.37.3"
-agp = "9.5.2"
+agp = "9.5.3"
 barcodeScanning = "17.3.0"
 cameraView = "1.7.0"
 converterGson = "3.0.0"
