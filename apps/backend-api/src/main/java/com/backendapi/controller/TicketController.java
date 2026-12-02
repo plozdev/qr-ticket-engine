@@ -5,12 +5,15 @@ import com.backendapi.dto.CheckInResultResponse;
 import com.backendapi.dto.QrPayloadResponse;
 import com.backendapi.entity.Ticket;
 import com.backendapi.service.TicketService;
+import com.backendapi.service.impl.TicketSseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 
@@ -21,6 +24,7 @@ import java.util.List;
 public class TicketController {
 
     private final TicketService ticketService;
+    private final TicketSseService ticketSseService;
 
     @GetMapping("/{ticketId}")
     @Operation(summary = "Lấy chi tiết vé theo ID", description = "Trả về thông tin chi tiết của vé dựa trên ID số.")
@@ -53,6 +57,12 @@ public class TicketController {
     public ResponseEntity<CheckInResultResponse> checkIn(@Valid @RequestBody CheckInRequest request) {
         CheckInResultResponse response = ticketService.checkIn(request);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping(value = "/users/{userId}/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @Operation(summary = "Đăng ký luồng SSE theo dõi trạng thái vé của người dùng")
+    public SseEmitter streamUserTicketEvents(@PathVariable String userId) {
+        return ticketSseService.subscribe(userId);
     }
 }
 

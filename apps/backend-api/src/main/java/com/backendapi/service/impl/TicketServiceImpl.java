@@ -3,6 +3,7 @@ package com.backendapi.service.impl;
 import com.backendapi.dto.CheckInRequest;
 import com.backendapi.dto.CheckInResultResponse;
 import com.backendapi.dto.QrPayloadResponse;
+import com.backendapi.dto.TicketCheckedInEvent;
 import com.backendapi.entity.Ticket;
 import com.backendapi.enums.CheckInResultStatus;
 import com.backendapi.enums.TicketStatus;
@@ -14,6 +15,7 @@ import com.backendapi.service.CheckInLogService;
 import com.backendapi.service.TicketService;
 import com.backendapi.service.TotpService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,7 @@ public class TicketServiceImpl implements TicketService {
     private final TicketRepository ticketRepository;
     private final TotpService totpService;
     private final CheckInLogService checkInLogService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -83,13 +86,24 @@ public class TicketServiceImpl implements TicketService {
             return buildFailureResponse(ticketCodeStr, ticket.getOwnerName(), req.getGateId(), "Mã QR không hợp lệ hoặc đã hết hạn");
         }
 
-        int rows = ticketRepository.executeCheckIn(ticket.getId(), req.getGateId(), Instant.now());
+        Instant now = Instant.now();
+        int rows = ticketRepository.executeCheckIn(ticket.getId(), req.getGateId(), now);
         if (rows == 0) {
             checkInLogService.recordLog(ticketCodeStr, req.getGateId(), CheckInResultStatus.FAILED_ALREADY_USED, "Vé đã được quét trước đó hoặc đã bị thu hồi");
             return buildFailureResponse(ticketCodeStr, ticket.getOwnerName(), req.getGateId(), "Vé đã được sử dụng trước đó");
         }
 
         checkInLogService.recordLog(ticketCodeStr, req.getGateId(), CheckInResultStatus.SUCCESS, null);
+
+        eventPublisher.publishEvent(new TicketCheckedInEvent(
+                ticket.getId(),
+                ticket.getTicketCode(),
+                ticket.getUserId(),
+                TicketStatus.CHECKED_IN.name(),
+                req.getGateId(),
+                now
+        ));
+
         return CheckInResultResponse.builder()
                 .status("SUCCESS")
                 .ticketCode(ticketCodeStr)
