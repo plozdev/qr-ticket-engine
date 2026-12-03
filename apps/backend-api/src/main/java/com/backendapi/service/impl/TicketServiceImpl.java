@@ -12,6 +12,7 @@ import com.backendapi.exception.TicketNotFoundException;
 import com.backendapi.exception.TicketOwnershipException;
 import com.backendapi.repository.TicketRepository;
 import com.backendapi.service.CheckInLogService;
+import com.backendapi.service.GateService;
 import com.backendapi.service.TicketService;
 import com.backendapi.service.TotpService;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ import java.util.Optional;
 public class TicketServiceImpl implements TicketService {
 
     private final TicketRepository ticketRepository;
+    private final GateService gateService;
     private final TotpService totpService;
     private final CheckInLogService checkInLogService;
     private final ApplicationEventPublisher eventPublisher;
@@ -73,6 +75,8 @@ public class TicketServiceImpl implements TicketService {
     @Override
     @Transactional
     public CheckInResultResponse checkIn(CheckInRequest req) {
+        gateService.validateActiveGate(req.getGateId());
+
         String ticketCodeStr = req.getTicketCode() != null ? req.getTicketCode().toString() : "UNKNOWN";
 
         Ticket ticket = ticketRepository.findByTicketCode(req.getTicketCode()).orElse(null);

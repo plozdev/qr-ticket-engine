@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface GateService {
     List<GateResponse> getActiveGates();
+    void validateActiveGate(Long gateId);
 }
