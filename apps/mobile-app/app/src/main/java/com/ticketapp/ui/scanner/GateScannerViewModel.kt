@@ -48,22 +48,31 @@ class GateScannerViewModel(
         loadActiveGates()
     }
 
-    fun loadActiveGates() {
+    fun loadActiveGates(silent: Boolean = false) {
         viewModelScope.launch {
-            _gateListState.value = GateListUiState.Loading
+            if (!silent) {
+                _gateListState.value = GateListUiState.Loading
+            }
             when (val result = gateRepository.getActiveGates()) {
                 is NetworkResult.Success -> {
                     val gates = result.data
                     _gateListState.value = GateListUiState.Success(gates)
-                    if (_selectedGate.value == null && gates.isNotEmpty()) {
-                        _selectedGate.value = gates.first()
+                    val currentCode = _selectedGate.value?.code
+                    _selectedGate.value = when {
+                        gates.isEmpty() -> null
+                        currentCode != null -> gates.find { it.code == currentCode } ?: gates.first()
+                        else -> gates.first()
                     }
                 }
                 is NetworkResult.Error -> {
-                    _gateListState.value = GateListUiState.Error(result.message)
+                    if (!silent || _gateListState.value !is GateListUiState.Success) {
+                        _gateListState.value = GateListUiState.Error(result.message)
+                    }
                 }
                 is NetworkResult.Exception -> {
-                    _gateListState.value = GateListUiState.Error("Không thể kết nối đến máy chủ lấy danh sách cổng.")
+                    if (!silent || _gateListState.value !is GateListUiState.Success) {
+                        _gateListState.value = GateListUiState.Error("Không thể kết nối đến máy chủ lấy danh sách cổng.")
+                    }
                 }
             }
         }
@@ -99,7 +108,7 @@ class GateScannerViewModel(
             return
         }
 
-        val ticketUuid = try { UUID.fromString(parts[0]) } catch (e: Exception) { null }
+        val ticketUuid = try { UUID.fromString(parts[0]) } catch (_: Exception) { null }
         val totpCode = parts[1]
 
         if (ticketUuid == null || totpCode.length != 6) {
@@ -126,6 +135,9 @@ class GateScannerViewModel(
                     }
                 }
                 is NetworkResult.Error -> {
+                    if (result.errorCode == "GATE_NOT_FOUND" || result.errorCode == "GATE_INACTIVE") {
+                        loadActiveGates(silent = true)
+                    }
                     _scanState.value = ScanUiState.ScanFailed(result.message, result.errorCode)
                 }
                 is NetworkResult.Exception -> {

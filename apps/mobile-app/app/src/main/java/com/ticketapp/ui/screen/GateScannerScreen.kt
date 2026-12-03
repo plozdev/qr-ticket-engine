@@ -107,7 +107,7 @@ fun GateScannerScreen(
         }
     }
 
-    // Cập nhật lại trạng thái quyền nếu người dùng vừa vào Cài đặt để bật quyền rồi quay lại
+    // Cập nhật lại trạng thái quyền & làm mới danh sách cổng mỗi khi quay lại màn hình
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -115,6 +115,7 @@ fun GateScannerScreen(
                     context,
                     Manifest.permission.CAMERA
                 ) == PackageManager.PERMISSION_GRANTED
+                viewModel.loadActiveGates(silent = true)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -174,7 +175,7 @@ fun GateScannerScreen(
             gateListState = gateListState,
             selectedGate = selectedGate,
             onSelectGate = { viewModel.selectGate(it) },
-            onRetry = { viewModel.loadActiveGates() },
+            onRefresh = { viewModel.loadActiveGates(silent = false) },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
@@ -311,7 +312,7 @@ private fun GateSelectorHeader(
     gateListState: GateListUiState,
     selectedGate: GateDto?,
     onSelectGate: (GateDto) -> Unit,
-    onRetry: () -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -350,12 +351,28 @@ private fun GateSelectorHeader(
                     )
                 }
 
-                if (selectedGate != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (selectedGate != null) {
+                        Text(
+                            text = selectedGate.name,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = WarningAmber
+                        )
+                    }
                     Text(
-                        text = selectedGate.name,
+                        text = "↻",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = WarningAmber
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .clickable { onRefresh() }
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
             }
@@ -382,30 +399,38 @@ private fun GateSelectorHeader(
                     }
                 }
                 is GateListUiState.Success -> {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(gateListState.gates) { gate ->
-                            val isSelected = gate.id == selectedGate?.id
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { onSelectGate(gate) },
-                                label = {
-                                    Text(
-                                        text = gate.name,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MomoPrimary,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Color.White.copy(alpha = 0.12f),
-                                    labelColor = Color.White.copy(alpha = 0.85f)
-                                ),
-                                shape = RoundedCornerShape(10.dp)
-                            )
+                    if (gateListState.gates.isEmpty()) {
+                        Text(
+                            text = "Chưa có cổng nào đang mở. Bấm ↻ để tải lại.",
+                            fontSize = 12.sp,
+                            color = WarningAmber
+                        )
+                    } else {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(gateListState.gates) { gate ->
+                                val isSelected = gate.id == selectedGate?.id
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { onSelectGate(gate) },
+                                    label = {
+                                        Text(
+                                            text = gate.name,
+                                            fontSize = 12.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MomoPrimary,
+                                        selectedLabelColor = Color.White,
+                                        containerColor = Color.White.copy(alpha = 0.12f),
+                                        labelColor = Color.White.copy(alpha = 0.85f)
+                                    ),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -430,7 +455,7 @@ private fun GateSelectorHeader(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(MomoPrimary)
-                                .clickable { onRetry() }
+                                .clickable { onRefresh() }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }

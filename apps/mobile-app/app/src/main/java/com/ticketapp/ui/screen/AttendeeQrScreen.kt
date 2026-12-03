@@ -69,6 +69,7 @@ import com.ticketapp.ui.theme.WarningAmber
 @Composable
 fun AttendeeQrScreen(
     viewModel: AttendeeTicketViewModel,
+    onRefreshAll: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val qrState by viewModel.uiState.collectAsState()
@@ -84,7 +85,7 @@ fun AttendeeQrScreen(
             ticketListState = ticketListState,
             onSwitchUser = { userId -> viewModel.switchUser(userId) },
             onSelectTicket = { ticket -> viewModel.selectTicket(ticket) },
-            onRefresh = { viewModel.loadUserTickets() },
+            onRefresh = onRefreshAll,
             modifier = modifier
         )
     } else {

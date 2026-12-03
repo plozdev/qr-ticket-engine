@@ -97,7 +97,11 @@ fun MainAppNavigation(
         ) {
             composable(Screen.Attendee.route) {
                 AttendeeQrScreen(
-                    viewModel = attendeeViewModel
+                    viewModel = attendeeViewModel,
+                    onRefreshAll = {
+                        attendeeViewModel.loadUserTickets()
+                        scannerViewModel.loadActiveGates(silent = true)
+                    }
                 )
             }
             composable(Screen.Scanner.route) {
