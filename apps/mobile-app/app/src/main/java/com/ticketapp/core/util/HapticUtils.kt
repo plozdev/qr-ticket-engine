@@ -62,9 +62,6 @@ object HapticUtils {
         fallbackView?.performHapticFeedback(fallbackHapticConstant)
     }
 
-    /**
-     * Rung 1 nhịp rõ ràng (150ms, max amplitude) khi vé hợp lệ (Success)
-     */
     fun triggerSuccess(context: Context, view: View? = null) {
         val effect = VibrationEffect.createOneShot(150L, 255)
         val constant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -81,9 +78,6 @@ object HapticUtils {
         )
     }
 
-    /**
-     * Rung kép dồn dập (180ms - nghỉ 90ms - 250ms, max amplitude) cảnh báo vé lỗi / từ chối
-     */
     fun triggerError(context: Context, view: View? = null) {
         val timings = longArrayOf(0, 180, 90, 250)
         val amplitudes = intArrayOf(0, 255, 0, 255)

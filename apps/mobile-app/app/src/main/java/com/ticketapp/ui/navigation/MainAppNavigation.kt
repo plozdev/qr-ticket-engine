@@ -25,8 +25,8 @@ import com.ticketapp.ui.screen.AttendeeQrScreen
 import com.ticketapp.ui.screen.GateScannerScreen
 import com.ticketapp.ui.theme.DarkBorder
 import com.ticketapp.ui.theme.DarkSurface
-import com.ticketapp.ui.theme.MomoLight
-import com.ticketapp.ui.theme.MomoPrimary
+import com.ticketapp.ui.theme.BrandLight
+import com.ticketapp.ui.theme.BrandPrimary
 
 @Composable
 fun MainAppNavigation(
@@ -75,13 +75,13 @@ fun MainAppNavigation(
                                 text = screen.title,
                                 fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                                color = if (isSelected) MomoLight else Color.Gray
+                                color = if (isSelected) BrandLight else Color.Gray
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = MomoPrimary.copy(alpha = 0.25f),
-                            selectedIconColor = MomoLight,
-                            selectedTextColor = MomoLight,
+                            indicatorColor = BrandPrimary.copy(alpha = 0.25f),
+                            selectedIconColor = BrandLight,
+                            selectedTextColor = BrandLight,
                             unselectedIconColor = Color.Gray,
                             unselectedTextColor = Color.Gray
                         )

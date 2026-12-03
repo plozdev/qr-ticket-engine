@@ -80,7 +80,6 @@ class AttendeeTicketViewModel(
                     if (_currentUserId.value != userId) return@launch
                     val tickets = result.data
                     _ticketListState.value = TicketListUiState.Success(tickets)
-                    // Cập nhật lại thông tin vé đang chọn nếu đã có, không tự động chọn vé đầu tiên
                     _selectedTicket.value?.let { current ->
                         _selectedTicket.value = tickets.find { it.id == current.id }
                     }
@@ -104,7 +103,6 @@ class AttendeeTicketViewModel(
 
         viewModelScope.launch {
             val latestTicket = syncTicketFromServer(ticket.id) ?: ticket
-            // Tránh race condition nếu người dùng đã quay lại danh sách hoặc chuyển vé khác
             if (_selectedTicket.value?.id != ticket.id) return@launch
 
             if (latestTicket.status == "ISSUED") {
@@ -164,7 +162,6 @@ class AttendeeTicketViewModel(
                 is NetworkResult.Error -> {
                     if (_selectedTicket.value?.id != ticketId) return@launch
                     if (result.errorCode == "INVALID_TICKET_STATUS") {
-                        // Vé vừa được soát qua cổng ở thiết bị khác -> đồng bộ lại chi tiết vé
                         val freshTicket = syncTicketFromServer(ticketId)
                         if (freshTicket != null && freshTicket.status != "ISSUED") {
                             countdownJob?.cancel()

@@ -69,7 +69,7 @@ import com.ticketapp.ui.scanner.ScanUiState
 import com.ticketapp.ui.theme.DarkBackground
 import com.ticketapp.ui.theme.DarkBorder
 import com.ticketapp.ui.theme.DarkSurface
-import com.ticketapp.ui.theme.MomoPrimary
+import com.ticketapp.ui.theme.BrandPrimary
 import com.ticketapp.ui.theme.SuccessGreen
 import com.ticketapp.ui.theme.WarningAmber
 
@@ -100,14 +100,12 @@ fun GateScannerScreen(
         hasCameraPermission = granted
     }
 
-    // Tự động hỏi quyền Camera ngay khi mở màn hình máy quét nếu chưa được cấp
     LaunchedEffect(Unit) {
         if (!hasCameraPermission) {
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
-    // Cập nhật lại trạng thái quyền & làm mới danh sách cổng mỗi khi quay lại màn hình
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -124,7 +122,6 @@ fun GateScannerScreen(
         }
     }
 
-    // Rung phản hồi 1 lần cho mỗi kết quả soát vé mới
     LaunchedEffect(scanState) {
         when (scanState) {
             is ScanUiState.ScanSuccess -> HapticUtils.triggerSuccess(context, view)
@@ -139,7 +136,7 @@ fun GateScannerScreen(
             .background(DarkBackground)
     ) {
         if (hasCameraPermission) {
-            // Tầng 1: Camera PreviewView
+            // Camera PreviewView
             AndroidView(
                 factory = { ctx ->
                     val previewView = PreviewView(ctx)
@@ -151,10 +148,8 @@ fun GateScannerScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Tầng 2: Khung ngắm Finder Overlay công nghệ cao
             ScannerOverlay(modifier = Modifier.fillMaxSize())
         } else {
-            // Màn hình yêu cầu cấp quyền Camera
             CameraPermissionFallback(
                 onRequestPermission = {
                     permissionLauncher.launch(Manifest.permission.CAMERA)
@@ -170,7 +165,6 @@ fun GateScannerScreen(
             )
         }
 
-        // Tầng 3: Header chọn Cổng soát vé nổi (Floating Gate Selector Bar)
         GateSelectorHeader(
             gateListState = gateListState,
             selectedGate = selectedGate,
@@ -182,7 +176,6 @@ fun GateScannerScreen(
                 .padding(top = 16.dp, start = 16.dp, end = 16.dp)
         )
 
-        // Tầng 4: Modal kết quả soát vé (Xanh = Success, Đỏ = Conflict/Error)
         when (val state = scanState) {
             is ScanUiState.ReadyToScan -> {}
             is ScanUiState.CheckingIn -> {
@@ -197,7 +190,7 @@ fun GateScannerScreen(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
-                            color = MomoPrimary,
+                            color = BrandPrimary,
                             strokeWidth = 2.5.dp
                         )
                         Spacer(modifier = Modifier.width(16.dp))
@@ -279,7 +272,7 @@ private fun CameraPermissionFallback(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MomoPrimary),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
@@ -387,7 +380,7 @@ private fun GateSelectorHeader(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
-                            color = MomoPrimary,
+                            color = BrandPrimary,
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -423,7 +416,7 @@ private fun GateSelectorHeader(
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MomoPrimary,
+                                        selectedContainerColor = BrandPrimary,
                                         selectedLabelColor = Color.White,
                                         containerColor = Color.White.copy(alpha = 0.12f),
                                         labelColor = Color.White.copy(alpha = 0.85f)
@@ -454,7 +447,7 @@ private fun GateSelectorHeader(
                             color = Color.White,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(MomoPrimary)
+                                .background(BrandPrimary)
                                 .clickable { onRefresh() }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         )

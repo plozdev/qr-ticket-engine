@@ -2,12 +2,12 @@ package com.ticketapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// MoMo Brand Colors
-val MomoPrimary = Color(0xFFA50064)
-val MomoDark = Color(0xFF750046)
-val MomoLight = Color(0xFFD81B82)
-val MomoSecondary = Color(0xFFFF4081)
-val MomoContainer = Color(0xFF2C1625)
+// Brand Colors
+val BrandPrimary = Color(0xFFA50064)
+val BrandDark = Color(0xFF750046)
+val BrandLight = Color(0xFFD81B82)
+val BrandSecondary = Color(0xFFFF4081)
+val BrandContainer = Color(0xFF2C1625)
 
 // Luxury Dark / OLED Surface Colors
 val DarkBackground = Color(0xFF0D0C12)

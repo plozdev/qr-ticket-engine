@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ticketapp.ui.theme.MomoLight
-import com.ticketapp.ui.theme.MomoPrimary
+import com.ticketapp.ui.theme.BrandLight
+import com.ticketapp.ui.theme.BrandPrimary
 
 @Composable
 fun ScannerOverlay(
@@ -78,7 +78,7 @@ fun ScannerOverlay(
             )
 
             // 4. Glowing Corner Brackets
-            val cornerColor = MomoPrimary
+            val cornerColor = BrandPrimary
             // Top-Left
             drawLine(cornerColor, Offset(left, top + bracketLengthPx), Offset(left, top + cornerRadiusPx), strokeWidthPx, StrokeCap.Round)
             drawArc(cornerColor, 180f, 90f, false, Offset(left, top), Size(cornerRadiusPx * 2, cornerRadiusPx * 2), style = Stroke(strokeWidthPx))
@@ -104,9 +104,9 @@ fun ScannerOverlay(
             val laserBrush = Brush.horizontalGradient(
                 colors = listOf(
                     Color.Transparent,
-                    MomoLight.copy(alpha = 0.8f),
+                    BrandLight.copy(alpha = 0.8f),
                     Color.White,
-                    MomoLight.copy(alpha = 0.8f),
+                    BrandLight.copy(alpha = 0.8f),
                     Color.Transparent
                 ),
                 startX = left + 10.dp.toPx(),

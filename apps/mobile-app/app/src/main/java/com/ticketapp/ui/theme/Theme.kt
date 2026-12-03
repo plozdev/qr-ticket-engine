@@ -13,11 +13,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = MomoPrimary,
+    primary = BrandPrimary,
     onPrimary = Color.White,
-    primaryContainer = MomoContainer,
-    onPrimaryContainer = MomoLight,
-    secondary = MomoSecondary,
+    primaryContainer = BrandContainer,
+    onPrimaryContainer = BrandLight,
+    secondary = BrandSecondary,
     onSecondary = Color.White,
     background = DarkBackground,
     surface = DarkSurface,
@@ -29,11 +29,11 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = MomoPrimary,
+    primary = BrandPrimary,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFFFD8E6),
-    onPrimaryContainer = MomoDark,
-    secondary = MomoLight,
+    onPrimaryContainer = BrandDark,
+    secondary = BrandLight,
     onSecondary = Color.White,
     background = LightBackground,
     surface = LightSurface,
@@ -47,7 +47,7 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun TicketAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Use our brand MoMo palette consistently
+    dynamicColor: Boolean = false, // Use our brand palette consistently
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

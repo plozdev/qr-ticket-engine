@@ -59,9 +59,8 @@ import com.ticketapp.ui.theme.DarkBackground
 import com.ticketapp.ui.theme.DarkBorder
 import com.ticketapp.ui.theme.DarkSurface
 import com.ticketapp.ui.theme.DarkSurfaceVariant
-import com.ticketapp.ui.theme.MomoDark
-import com.ticketapp.ui.theme.MomoLight
-import com.ticketapp.ui.theme.MomoPrimary
+import com.ticketapp.ui.theme.BrandLight
+import com.ticketapp.ui.theme.BrandPrimary
 import com.ticketapp.ui.theme.SuccessDark
 import com.ticketapp.ui.theme.SuccessGreen
 import com.ticketapp.ui.theme.WarningAmber
@@ -78,7 +77,6 @@ fun AttendeeQrScreen(
     val currentUserId by viewModel.currentUserId.collectAsState()
 
     if (selectedTicket == null) {
-        // VIEW 1: DANH SÁCH TẤT CẢ CÁC VÉ CỦA USER
         TicketListView(
             currentUserId = currentUserId,
             availableUsers = viewModel.availableDemoUsers,
@@ -89,12 +87,10 @@ fun AttendeeQrScreen(
             modifier = modifier
         )
     } else {
-        // Xử lý nút Back của hệ thống Android: Quay lại danh sách vé
         BackHandler {
             viewModel.clearSelectedTicket()
         }
 
-        // VIEW 2: CHI TIẾT VÉ / MÃ DYNAMIC QR (NẾU HỢP LỆ)
         TicketDetailView(
             ticket = selectedTicket!!,
             qrState = qrState,
@@ -104,9 +100,6 @@ fun AttendeeQrScreen(
     }
 }
 
-/**
- * Màn hình danh sách vé: Hiển thị sơ lược thông tin từng vé.
- */
 @Composable
 private fun TicketListView(
     currentUserId: String,
@@ -156,7 +149,7 @@ private fun TicketListView(
                     text = "Làm mới ↻",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MomoLight
+                    color = BrandLight
                 )
             }
         }
@@ -173,10 +166,10 @@ private fun TicketListView(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) MomoPrimary else DarkSurfaceVariant)
+                        .background(if (isSelected) BrandPrimary else DarkSurfaceVariant)
                         .border(
                             width = 1.dp,
-                            color = if (isSelected) MomoLight else DarkBorder,
+                            color = if (isSelected) BrandLight else DarkBorder,
                             shape = RoundedCornerShape(10.dp)
                         )
                         .clickable { onSwitchUser(userId) }
@@ -203,7 +196,7 @@ private fun TicketListView(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(
-                            color = MomoPrimary,
+                            color = BrandPrimary,
                             strokeWidth = 3.dp
                         )
                         Spacer(modifier = Modifier.height(14.dp))
@@ -245,7 +238,7 @@ private fun TicketListView(
                             Spacer(modifier = Modifier.height(16.dp))
                             Button(
                                 onClick = onRefresh,
-                                colors = ButtonDefaults.buttonColors(containerColor = MomoPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary)
                             ) {
                                 Text("Thử lại ↻", fontWeight = FontWeight.Bold)
                             }
@@ -284,9 +277,6 @@ private fun TicketListView(
     }
 }
 
-/**
- * Thẻ hiển thị tóm tắt vé trong danh sách.
- */
 @Composable
 private fun TicketSummaryCard(
     ticket: TicketDto,
@@ -308,12 +298,11 @@ private fun TicketSummaryCard(
                 .fillMaxWidth()
                 .border(
                     width = 1.dp,
-                    color = if (isIssued) MomoPrimary.copy(alpha = 0.5f) else DarkBorder,
+                    color = if (isIssued) BrandPrimary.copy(alpha = 0.5f) else DarkBorder,
                     shape = RoundedCornerShape(18.dp)
                 )
                 .padding(18.dp)
         ) {
-            // Header hàng trên: Tên sự kiện & Huy hiệu trạng thái
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -323,11 +312,10 @@ private fun TicketSummaryCard(
                     text = "LỄ HỘI ÂM NHẠC 2026",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MomoLight,
+                    color = BrandLight,
                     letterSpacing = 0.5.sp
                 )
 
-                // Huy hiệu trạng thái
                 val badgeBg = when {
                     isIssued -> SuccessDark.copy(alpha = 0.25f)
                     isCheckedIn -> AlertDark.copy(alpha = 0.25f)
@@ -371,7 +359,6 @@ private fun TicketSummaryCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Tên khán giả
             Text(
                 text = ticket.ownerName,
                 fontSize = 18.sp,
@@ -379,7 +366,6 @@ private fun TicketSummaryCard(
                 color = Color.White
             )
 
-            // Mã vé rút gọn
             Text(
                 text = "Mã vé: ${ticket.ticketCode.toString().take(18)}...",
                 fontSize = 12.sp,
@@ -389,7 +375,6 @@ private fun TicketSummaryCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Thông tin cổng & thời gian nếu đã soát vé
             if (isCheckedIn) {
                 Box(
                     modifier = Modifier
@@ -419,7 +404,7 @@ private fun TicketSummaryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(if (isIssued) MomoPrimary else DarkSurfaceVariant)
+                    .background(if (isIssued) BrandPrimary else DarkSurfaceVariant)
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -435,11 +420,6 @@ private fun TicketSummaryCard(
     }
 }
 
-/**
- * Màn hình chi tiết vé:
- * - Nếu vé ISSUED: Bật chế độ chống chụp màn hình, tăng sáng 100%, render Dynamic QR đếm ngược 30s.
- * - Nếu vé hết hạn / CHECKED_IN: Chỉ hiển thị đầy đủ thông tin vé (không hiện mã QR).
- */
 @Composable
 private fun TicketDetailView(
     ticket: TicketDto,
@@ -449,7 +429,6 @@ private fun TicketDetailView(
 ) {
     val isIssued = ticket.status == "ISSUED"
 
-    // Chỉ bật bảo mật màn hình & tăng sáng tối đa khi vé còn hiệu lực để quét QR
     if (isIssued) {
         EnableScreenSecurityAndBrightness()
     }
@@ -464,7 +443,6 @@ private fun TicketDetailView(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Top Navigation Bar với nút Quay lại
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -500,7 +478,6 @@ private fun TicketDetailView(
         Spacer(modifier = Modifier.height(10.dp))
 
         if (isIssued) {
-            // TRƯỜNG HỢP 1: VÉ HỢP LỆ -> HIỂN THỊ DYNAMIC QR CONCERT PASS
             ConcertPassCard(
                 ticket = ticket,
                 qrState = qrState,
@@ -533,7 +510,6 @@ private fun TicketDetailView(
                 )
             }
         } else {
-            // TRƯỜNG HỢP 2: VÉ HẾT HẠN / ĐÃ QUA CỔNG -> CHỈ SHOW THÔNG TIN VÉ (KHÔNG SHOW QR)
             ExpiredTicketDetailCard(
                 ticket = ticket,
                 onBack = onBack,
@@ -543,9 +519,6 @@ private fun TicketDetailView(
     }
 }
 
-/**
- * Thẻ hiển thị mã Dynamic QR cho vé hợp lệ.
- */
 @Composable
 private fun ConcertPassCard(
     ticket: TicketDto,
@@ -581,7 +554,7 @@ private fun ConcertPassCard(
                         text = "VÉ VÀO CỔNG CHÍNH THỨC",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Black,
-                        color = MomoLight,
+                        color = BrandLight,
                         letterSpacing = 0.5.sp
                     )
 
@@ -666,7 +639,7 @@ private fun ConcertPassCard(
                         ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(48.dp),
-                                color = MomoPrimary,
+                                color = BrandPrimary,
                                 strokeWidth = 3.dp
                             )
                         }
@@ -713,7 +686,7 @@ private fun ConcertPassCard(
                         val progressColor = when {
                             qrState.remainingSeconds <= 5 -> AlertRed
                             qrState.remainingSeconds <= 10 -> WarningAmber
-                            else -> MomoLight
+                            else -> BrandLight
                         }
 
                         LinearProgressIndicator(
@@ -769,10 +742,6 @@ private fun ConcertPassCard(
     }
 }
 
-/**
- * Thẻ hiển thị thông tin cho vé hết hạn / đã qua cổng:
- * Không hiển thị mã QR, chỉ hiện chi tiết thông tin vé và nhật ký soát vé.
- */
 @Composable
 private fun ExpiredTicketDetailCard(
     ticket: TicketDto,
@@ -794,7 +763,6 @@ private fun ExpiredTicketDetailCard(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Icon trạng thái đã dùng / hết hạn
             Box(
                 modifier = Modifier
                     .size(64.dp)
@@ -830,7 +798,6 @@ private fun ExpiredTicketDetailCard(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Bảng chi tiết thông tin vé
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -854,24 +821,6 @@ private fun ExpiredTicketDetailCard(
                 if (ticket.checkedInAt != null) {
                     TicketInfoRow(label = "Thời gian quét", value = ticket.checkedInAt)
                 }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Notice giải thích
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(DarkSurfaceVariant)
-                    .padding(12.dp)
-            ) {
-                Text(
-                    text = "ℹ️ Hệ thống áp dụng cơ chế Atomic Update Concurrency: Mỗi vé chỉ được qua cổng duy nhất 1 lần. Vé đã quét sẽ được ghi nhận vào nhật ký kiểm soát và không thể tái tạo mã QR.",
-                    fontSize = 11.sp,
-                    color = Color.LightGray,
-                    lineHeight = 16.sp
-                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))

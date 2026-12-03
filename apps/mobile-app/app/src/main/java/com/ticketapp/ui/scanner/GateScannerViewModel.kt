@@ -83,7 +83,6 @@ class GateScannerViewModel(
     }
 
     fun onQrScanned(rawPayload: String) {
-        // Khóa quét khi đang xử lý hoặc đang hiển thị kết quả soát vé
         if (_scanState.value !is ScanUiState.ReadyToScan) {
             return
         }
@@ -151,10 +150,8 @@ class GateScannerViewModel(
         val previousState = _scanState.value
         _scanState.value = ScanUiState.ReadyToScan
         if (previousState is ScanUiState.ScanSuccess) {
-            // Tránh vừa bấm "Tiếp tục" thì quét nhầm lại chính vé vừa check-in xong
             lastScanTimestamp = System.currentTimeMillis()
         } else {
-            // Nếu quét lỗi, cho phép bấm "Thử lại" để quét lại ngay lập tức
             lastScannedCode = null
         }
     }
