@@ -99,18 +99,10 @@ class AttendeeTicketViewModel(
     fun selectTicket(ticket: TicketDto) {
         countdownJob?.cancel()
         _selectedTicket.value = ticket
-        _uiState.value = if (ticket.status == "ISSUED") QrUiState.Loading else QrUiState.Idle
-
-        viewModelScope.launch {
-            val latestTicket = syncTicketFromServer(ticket.id) ?: ticket
-            if (_selectedTicket.value?.id != ticket.id) return@launch
-
-            if (latestTicket.status == "ISSUED") {
-                fetchQrCode(latestTicket.id, latestTicket.userId)
-            } else {
-                countdownJob?.cancel()
-                _uiState.value = QrUiState.Idle
-            }
+        if (ticket.status == "ISSUED") {
+            fetchQrCode(ticket.id, ticket.userId)
+        } else {
+            _uiState.value = QrUiState.Idle
         }
     }
 
@@ -163,6 +155,7 @@ class AttendeeTicketViewModel(
                     if (_selectedTicket.value?.id != ticketId) return@launch
                     if (result.errorCode == "INVALID_TICKET_STATUS") {
                         val freshTicket = syncTicketFromServer(ticketId)
+                        if (_selectedTicket.value?.id != ticketId) return@launch
                         if (freshTicket != null && freshTicket.status != "ISSUED") {
                             countdownJob?.cancel()
                             _uiState.value = QrUiState.Idle
